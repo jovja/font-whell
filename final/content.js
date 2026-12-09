@@ -46,14 +46,15 @@ function restoreOriginalText() {
     });
 }
 
-function scrambleText(original, fonts, randomPerLetter = false) {
+function scrambleText(original, fonts, fontCount, randomPerLetter = false) {
     let result = "";
 
     // Pick one font for the entire element unless randomPerLetter is enabled.
-    console.log(fonts)
+
+    // mode is an int change it with ifs
     const elementFont = randomPerLetter
         ? null
-        : fonts.fonts[Math.floor(Math.random() * fonts.fonts.length)];
+        : fonts.fonts[Math.floor(Math.random() * fontCount)];
 
     for (let char of original) {
         if (!/[a-zA-Z]/.test(char)) {
@@ -62,7 +63,7 @@ function scrambleText(original, fonts, randomPerLetter = false) {
         }
 
         const trollFont = randomPerLetter
-            ? fonts.fonts[Math.floor(Math.random() * fonts.fonts.length)]
+            ? fonts.fonts[Math.floor(Math.random() * fontCount)]
             : elementFont;
 
         char = char.toUpperCase();
@@ -90,12 +91,12 @@ function stopChaos() {
     restoreOriginalText();
 }
 
-function startChaos(fonts) {
+function startChaos(fonts, fontCount) {
 
     function onScroll() {
         elements.forEach(el => {
             const original = el.dataset.originalText;
-            el.textContent = scrambleText(original, fonts, true);
+            el.textContent = scrambleText(original, fonts, fontCount, true);
         });
 
         clearTimeout(scrollTimeoutId);
@@ -119,6 +120,7 @@ async function main() {
     stopChaos(); // Always clean up the previous chaos effect.
     const currentRun = ++runId;
     const [sliders, fonts] = await prepare_data();
+    const fontCount = Object.keys(fonts.fonts).length;
 
     // Ignore outdated calls if another applyEffect happened while loading.
     if (currentRun !== runId) return;
@@ -152,13 +154,23 @@ async function main() {
     // change whole font
     else if (mode_choice < mode1) {
         // get random font
-        const troll_font = fonts.fonts[Math.floor(Math.random() * fonts.fonts.length)]
+        const troll_font = fonts.fonts[Math.floor(Math.random() * fontCount)]
 
         elements.forEach(el => {
-        el.textContent = scrambleText(
-            el.dataset.originalText, fonts
-        );
-    });
+            const original = el.textContent;
+            let result = "";
+
+            for (let char of original) {
+                if (!/[a-zA-Z]/.test(char)) {
+                    result = result + char
+                    continue;
+                } else {
+                    char = char.toUpperCase();
+                    const troll_char = troll_font.data.characters.letters.uppercase[char]
+                    result = result + troll_char
+                    }
+            }
+            el.textContent = result});
     }
 
     // change every element font
@@ -166,11 +178,19 @@ async function main() {
         elements.forEach(el => {
 
             // get random font
-            const troll_font = fonts.fonts[Math.floor(Math.random() * fonts.fonts.length)]
+            const troll_font = fonts.fonts[Math.floor(Math.random() * fontCount)]
 
-            el.textContent = scrambleText(
-            el.dataset.originalText, fonts
-            );
+             for (let char of original) {
+                if (!/[a-zA-Z]/.test(char)) {
+                    result = result + char
+                    continue;
+                } else {
+                    char = char.toUpperCase();
+                    const troll_char = troll_font.data.characters.letters.uppercase[char]
+                    result = result + troll_char
+                    }
+            }
+            el.textContent = result;
         })
     }
 
@@ -178,17 +198,28 @@ async function main() {
     // if whathef mode change all mixing unicode
     else if (mode_choice < mode3) {
         elements.forEach(el => {
-            el.textContent = scrambleText(
-            el.dataset.originalText,
-            fonts,
-            true
-        );
+            const original = el.textContent;
+            let result = "";
+
+            for (let char of original) {
+                if (!/[a-zA-Z]/.test(char)) {
+                    result = result + char
+                    continue;
+                } else {
+                    // get random font
+                    const troll_font = fonts.fonts[Math.floor(Math.random() * fontCount)]
+                    char = char.toUpperCase();
+                    const troll_char = troll_font.data.characters.letters.uppercase[char]
+                    result = result + troll_char
+                    }
+            }
+            el.textContent = result;
         })
     }
 
     // if chaos mode change unicode as well
     else if (mode_choice < mode4) {
-        startChaos(fonts);
+        startChaos(fonts, fontCount);
         }
 }
 
