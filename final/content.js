@@ -65,7 +65,7 @@ function scrambleText(original, fonts, randomPerLetter = false) {
             : elementFont;
 
         char = char.toUpperCase();
-
+        console.log(trollFont);
         result += trollFont.data.characters.letters.uppercase[char] ?? char;
     }
 
