@@ -131,6 +131,8 @@ async function main() {
 
     // get a random number
     const mode_choice = Math.floor(Math.random() * rnd); // 0 to 99 is good in this case thats 100 numbers
+    console.log("Selected mode:", mode_choice);
+    console.log(n_mode, mode1, mode2, mode3, mode4);
 
     // do nothing
     if (mode_choice < n_mode) {
