@@ -72,40 +72,50 @@ function scrambleText(original, fonts, randomPerLetter = false) {
     return result;
 }
 
+let scrollTimeoutId = null;
+let chaosListener = null;
+
+function stopChaos() {
+    if (chaosListener !== null) {
+        window.removeEventListener("scroll", chaosListener);
+        chaosListener = null;
+    }
+
+    if (scrollTimeoutId !== null) {
+        clearTimeout(scrollTimeoutId);
+        scrollTimeoutId = null;
+    }
+
+    restoreOriginalText();
+}
+
 function startChaos(fonts) {
-    let scrollTimeoutId = null;
 
     function onScroll() {
-        // Scramble the original text.
         elements.forEach(el => {
             const original = el.dataset.originalText;
             el.textContent = scrambleText(original, fonts, true);
         });
 
-        // Reset the timer on every scroll event.
         clearTimeout(scrollTimeoutId);
 
-        // Restore only when scrolling has stopped.
         scrollTimeoutId = setTimeout(() => {
             restoreOriginalText();
             scrollTimeoutId = null;
         }, 200);
     }
 
-    window.addEventListener("scroll", onScroll, { passive: true });
+    chaosListener = onScroll;
 
-    // Return a cleanup function.
-    return function stopChaos() {
-        window.removeEventListener("scroll", onScroll);
-        clearTimeout(scrollTimeoutId);
-        scrollTimeoutId = null;
-        restoreOriginalText();
-    };
+    window.addEventListener("scroll", chaosListener, {
+        passive: true
+    });
 }
 
 // seperate into other functions test for bugs mainly in the scroll and change the way text is changed to only apply to text in the viewport for more intensive cases such as the scroll or maybe to all to improve performance
 // now execute the whole script after having the fonts data
 async function main() {
+    stopChaos(); // Always clean up the previous chaos effect.
     const currentRun = ++runId;
     const [sliders, fonts] = await prepare_data();
 
@@ -179,43 +189,7 @@ async function main() {
 
     // if chaos mode change unicode as well
     else if (mode_choice < mode4) {
-        let scrollTimeoutId = null;
-
-        // 1. scramble immediately on scroll
-        window.addEventListener("scroll", () => {
-            // runs on *every* scroll event
-            elements.forEach(el => {
-                const original = el.dataset.originalText;
-                let result = "";
-    
-                for (let char of original) {
-                    if (!/[a-zA-Z]/.test(char)) {
-                        result = result + char
-                        continue;
-                    } else {
-                        // get random font
-                        const troll_font = fonts.fonts[Math.floor(Math.random() * 77)]
-                        char = char.toUpperCase();
-                        const troll_char = troll_font.data.characters.letters.uppercase[char]
-                        result = result + troll_char
-                        }
-                }
-                el.textContent = result
-            });
-
-            // 2. reset "scroll stopped" timer
-            if (scrollTimeoutId !== null) {
-            clearTimeout(scrollTimeoutId);
-            }
-
-            // 3. schedule restore after user stops scrolling
-            scrollTimeoutId = setTimeout(() => {
-            elements.forEach(el => {
-                const original = el.dataset.originalText;
-                el.textContent = original;
-            });
-            }, 50);
-        });
+        startChaos(fonts);
         }
 }
 
