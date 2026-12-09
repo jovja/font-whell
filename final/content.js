@@ -50,6 +50,7 @@ function scrambleText(original, fonts, randomPerLetter = false) {
     let result = "";
 
     // Pick one font for the entire element unless randomPerLetter is enabled.
+    console.log(fonts)
     const elementFont = randomPerLetter
         ? null
         : fonts.fonts[Math.floor(Math.random() * fonts.fonts.length)];
