@@ -46,6 +46,7 @@ function restoreOriginalText() {
     });
 }
 
+// overall this fully
 function scrambleText(original, fonts, fontCount, randomPerLetter = false) {
     let result = "";
 
@@ -67,7 +68,6 @@ function scrambleText(original, fonts, fontCount, randomPerLetter = false) {
             : elementFont;
 
         char = char.toUpperCase();
-        console.log(trollFont);
         result += trollFont.data.characters.letters.uppercase[char] ?? char;
     }
 
@@ -78,40 +78,89 @@ let scrollTimeoutId = null;
 let chaosListener = null;
 
 function stopChaos() {
-    if (chaosListener !== null) {
-        window.removeEventListener("scroll", chaosListener);
-        chaosListener = null;
-    }
-
-    if (scrollTimeoutId !== null) {
-        clearTimeout(scrollTimeoutId);
-        scrollTimeoutId = null;
+    if (chaosCleanup !== null) {
+        chaosCleanup();
+        chaosCleanup = null;
     }
 
     restoreOriginalText();
 }
 
-function startChaos(fonts, fontCount) {
+function startChaos(fonts) {
 
-    function onScroll() {
+    const fontList = Object.values(fonts.fonts);
+
+    let scrollTimeoutId = null;
+
+    function scrambleVisibleText() {
         elements.forEach(el => {
             const original = el.dataset.originalText;
-            el.textContent = scrambleText(original, fonts, fontCount, true);
+
+            el.textContent = scrambleText(
+                original,
+                { fonts: fontList },
+                fontList.length,
+                true
+            );
         });
 
         clearTimeout(scrollTimeoutId);
 
+        // Restore text after scrolling stops
         scrollTimeoutId = setTimeout(() => {
             restoreOriginalText();
             scrollTimeoutId = null;
-        }, 200);
+        }, 180);
     }
 
-    chaosListener = onScroll;
+    // Mouse wheel
+    function onWheel() {
+        scrambleVisibleText();
+    }
 
-    window.addEventListener("scroll", chaosListener, {
+    // Touchscreen scrolling
+    function onTouchMove() {
+        scrambleVisibleText();
+    }
+
+    // Keyboard scrolling
+    function onKeyDown(event) {
+        const scrollKeys = [
+            "ArrowUp",
+            "ArrowDown",
+            "PageUp",
+            "PageDown",
+            "Home",
+            "End",
+            " "
+        ];
+
+        if (scrollKeys.includes(event.key)) {
+            scrambleVisibleText();
+        }
+    }
+
+    window.addEventListener("wheel", onWheel, {
         passive: true
     });
+
+    window.addEventListener("touchmove", onTouchMove, {
+        passive: true
+    });
+
+    window.addEventListener("keydown", onKeyDown);
+
+    // Save cleanup function
+    chaosCleanup = () => {
+        window.removeEventListener("wheel", onWheel);
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("keydown", onKeyDown);
+
+        clearTimeout(scrollTimeoutId);
+        scrollTimeoutId = null;
+
+        restoreOriginalText();
+    };
 }
 
 // seperate into other functions test for bugs mainly in the scroll and change the way text is changed to only apply to text in the viewport for more intensive cases such as the scroll or maybe to all to improve performance
@@ -134,8 +183,7 @@ async function main() {
     // Restore the original text before applying the new effect.
     restoreOriginalText();
 
-    // calculate the chances
-    console.log(sliders)
+    // get and calculate the chances
     let n_mode = sliders.find(s => s.id === "nothing-slider").value;
     let mode1 = n_mode + sliders.find(s => s.id === "mode1-slider").value;
     let mode2 = mode1 + sliders.find(s => s.id === "mode2-slider").value;
@@ -144,8 +192,6 @@ async function main() {
 
     // get a random number
     const mode_choice = Math.floor(Math.random() * rnd); // 0 to 99 is good in this case thats 100 numbers
-    console.log("Selected mode:", mode_choice);
-    console.log(n_mode, mode1, mode2, mode3, mode4);
 
     // do nothing
     if (mode_choice < n_mode) {
@@ -176,7 +222,8 @@ async function main() {
     // change every element font
     else if (mode_choice < mode2) {
         elements.forEach(el => {
-
+            const original = el.textContent;
+            let result = "";
             // get random font
             const troll_font = fonts.fonts[Math.floor(Math.random() * fontCount)]
 
@@ -219,7 +266,7 @@ async function main() {
 
     // if chaos mode change unicode as well
     else if (mode_choice < mode4) {
-        startChaos(fonts, fontCount);
+        startChaos(fonts);
         }
 }
 
