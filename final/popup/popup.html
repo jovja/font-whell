@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Font whell</title>
+
+    <style>
+
+        body {
+            width: 200px;
+        }
+        
+        ul {
+            list-style-type: none;
+            padding: 10px 0px 0px 0px;
+            margin: 0;
+            position: relative;
+        }
+
+        li {
+            padding: 6px 2px 6px 2px;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .text {
+            width: 22px;
+            height: 20px;
+        }
+
+
+        /* style slider*/
+        .slideContainer {
+            width: 200px;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background-color: grey;
+            outline: none;
+            border-radius: 4px;
+        }
+
+        /* make it universely round */
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: black;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: black;
+            cursor: pointer;
+        }
+
+        /* add the values limits */
+        .min-label,
+        .max-label {
+        font-size: 0.8rem;
+        }
+
+        /* style number */
+        /* remove spinners */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- two modes prank (only prank fonts) pleasent (only pleasent fonts) -->
+    <!-- toggle buttons -->
+    <button id="pleasent"></button>
+    <button id="prank"></button>
+    <!-- pleasent by default affects the entire page prank is the colapsable menu below -->
+    <!-- colapsable menu when prank mode maybe for final v1-->
+
+    <div class="slideContainer">
+        <ul>
+            <li>
+                <span class="min-label">0</span>
+                <input type="range" min="0" max="100" value="65" id="nothing-slider" class="slider" step="0.01">
+                <span class="max-label">100</span>
+                <p id="nothing-value"></p>
+            </li>
+            <li>
+                <span class="min-label">0</span>
+                <input type="range" min="0" max="100" value="20" id="mode1-slider" class="slider" step="0.01">
+                <span class="max-label">100</span>
+                <p id="mode1-value"></p>
+            </li>
+            <li>
+                <span class="min-label">0</span>
+                <input type="range" min="0" max="100" value="5" id="mode2-slider" class="slider" step="0.01">
+                <span class="max-label">100</span>
+                <p id="mode2-value"></p>
+            </li>
+            <li>
+                <span class="min-label">0</span>
+                <input type="range" min="0" max="100" value="5" id="mode3-slider" class="slider" step="0.01">
+                <span class="max-label">100</span>
+                <p id="mode3-value"></p>
+            </li>
+            <li>
+                <span class="min-label">0</span>
+                <input type="range" min="0" max="100" value="5" id="mode4-slider" class="slider" step="0.01">
+                <span class="max-label">100</span>
+                <p id="mode4-value"></p>
+            </li>
+        </ul>
+        <button id="apply-button" onclick="">Aplly / Reroll</button>
+    </div>
+
+    <!-- I'm feeling lucky button for random font on the whole page -->
+    <button id="lucky"></button>
+
+</body>
+    <script src="slider.js"></script>
+</html>

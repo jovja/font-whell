@@ -1,0 +1,27 @@
+{
+    "manifest_version": 3,
+    "name": "font whell",
+    "version": "0.0.9",
+    "author": "jjorge-a",
+    "description": "changes fonts on websites to pleaseant fonts hehe",
+    "permissions": ["storage"],
+    "action": {
+        "default_popup": "popup/popup.html"
+      },
+    "background": {
+        "service_worker": "startup.js"
+    },
+    "content_scripts": [
+        {
+            "matches": ["<all_urls>"],
+            "js": ["content.js"],
+            "run_at": "document_idle"
+        }
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": ["data/fonts.json"],
+            "matches": ["<all_urls>"]
+        }
+    ]
+}
