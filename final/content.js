@@ -106,7 +106,7 @@ function startChaos(fonts) {
 // seperate into other functions test for bugs mainly in the scroll and change the way text is changed to only apply to text in the viewport for more intensive cases such as the scroll or maybe to all to improve performance
 // now execute the whole script after having the fonts data
 async function main() {
-    
+    const currentRun = ++runId;
     const [sliders, fonts] = await prepare_data();
 
     // Ignore outdated calls if another applyEffect happened while loading.
