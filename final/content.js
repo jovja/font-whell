@@ -155,8 +155,7 @@ async function main() {
 
         elements.forEach(el => {
         el.textContent = scrambleText(
-            el.dataset.originalText,
-            { fonts: [troll_font] }
+            el.dataset.originalText, fonts
         );
     });
     }
@@ -169,8 +168,7 @@ async function main() {
             const troll_font = fonts.fonts[Math.floor(Math.random() * fonts.fonts.length)]
 
             el.textContent = scrambleText(
-            el.dataset.originalText,
-            { fonts: [troll_font] }
+            el.dataset.originalText, fonts
             );
         })
     }
