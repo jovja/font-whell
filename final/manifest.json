@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "font whell",
-    "version": "0.0.9",
+    "version": "1.0.0",
     "author": "jjorge-a",
     "description": "changes fonts on websites to pleaseant fonts hehe",
     "permissions": ["storage"],

@@ -110,7 +110,7 @@ document.getElementById("apply-button").addEventListener("click", async () => {
                 action: "applyEffect"
             });
         } catch (error) {
-            console.error("Could not communicate with content.js:", error);
+            console.log("Could not communicate with content.js:", error);
         }
     }
 });
